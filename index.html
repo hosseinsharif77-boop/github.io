@@ -1,0 +1,45 @@
+<head>
+  <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
+</head>
+<body>
+  <h1>انتخاب سینی</h1>
+  <div id="tray-selection"></div>
+  <button id="next-step">تأیید و بعدی</button>
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+
+    const initData = tg.initDataUnsafe;
+    console.log("User:", initData.user);
+
+    const traySelection = document.getElementById('tray-selection');
+    for (let i = 1; i <= 5; i++) {
+      const button = document.createElement('button');
+      button.textContent = `مدل ${i}`;
+      button.onclick = () => addTray(i);
+      traySelection.appendChild(button);
+    }
+
+    let selectedTrays = [];
+    function addTray(model) {
+      if (!selectedTrays.includes(model)) {
+        selectedTrays.push({ model, count: 1 });
+        updateDisplay();
+      }
+    }
+
+    function updateDisplay() {
+      traySelection.innerHTML = '';
+      selectedTrays.forEach(tray => {
+        const div = document.createElement('div');
+        div.textContent = `مدل ${tray.model} - تعداد: ${tray.count}`;
+        traySelection.appendChild(div);
+      });
+    }
+
+    document.getElementById('next-step').onclick = () => {
+      tg.sendData(JSON.stringify(selectedTrays));
+      tg.close();
+    };
+  </script>
+</body>
